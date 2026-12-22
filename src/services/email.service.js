@@ -63,6 +63,61 @@ async function sendRegistrationEmail(userEmail, name) {
     await sendEmail(userEmail, subject, text, mailContent);
 }
 
+async function sendTransactionEmail(userEmail, name, amount, toAccount) {
+    const formattedAmount = Number(amount).toLocaleString('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+    });
+    const subject = 'Transaction Successful - Nexus Bank';
+    const text = `Hello ${name},\n\nYour transaction was completed successfully.\n\nAmount: ${formattedAmount}\nTransferred to account: ${toAccount}\n\nThank you for banking with Nexus Bank.\n\nBest regards,\nTeam Nexus Bank`;
+    const mailContent = `
+    <h2>Transaction Successful</h2>
+
+    <p>Dear ${name},</p>
+
+    <p>Your transaction has been completed successfully.</p>
+
+    <p><strong>Amount:</strong> ${formattedAmount}<br>
+    <strong>Transferred to account:</strong> ${toAccount}</p>
+
+    <p>Thank you for banking with Nexus Bank.</p>
+
+    <p>Best regards,<br>
+    <strong>Team Nexus Bank</strong></p>
+    `;
+
+    await sendEmail(userEmail, subject, text, mailContent);
+}
+
+async function sendTransactionFailureEmail(userEmail, name, amount, toAccount) {
+    const formattedAmount = Number(amount).toLocaleString('en-IN', {
+        style: 'currency',
+        currency: 'INR',
+    });
+    const subject = 'Transaction Failed - Nexus Bank';
+    const text = `Hello ${name},\n\nWe were unable to complete your transaction.\n\nAmount: ${formattedAmount}\nDestination account: ${toAccount}\nStatus: Failed\n\nPlease verify the transaction details and try again. If the problem persists, contact our support team.\n\nBest regards,\nTeam Nexus Bank`;
+    const mailContent = `
+    <h2>Transaction Failed</h2>
+
+    <p>Dear ${name},</p>
+
+    <p>Unfortunately, we were unable to complete your transaction.</p>
+
+    <p><strong>Amount:</strong> ${formattedAmount}<br>
+    <strong>Destination account:</strong> ${toAccount}<br>
+    <strong>Status:</strong> Failed</p>
+
+    <p>Please verify the transaction details and try again. If the problem persists, contact our support team.</p>
+
+    <p>Best regards,<br>
+    <strong>Team Nexus Bank</strong></p>
+    `;
+
+    await sendEmail(userEmail, subject, text, mailContent);
+}
+
 module.exports = {
-    sendRegistrationEmail
+    sendRegistrationEmail,
+    sendTransactionEmail,
+    sendTransactionFailureEmail,
 }
