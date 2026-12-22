@@ -1,6 +1,6 @@
 const express = require('express');
 const { authMiddleware } = require('../middleware/auth.middleware');
-const { createAccountController } = require('../controller/account.controller');
+const { createAccountController , getUserAccountsController, getUserBalanceController} = require('../controller/account.controller');
 
 
 const router = express.Router();
@@ -12,5 +12,21 @@ const router = express.Router();
  */
 
 router.post('/', authMiddleware, createAccountController);
+
+/**
+ * - GET /api/accounts/
+ * - Get all accounts of the logged-in user
+ * - Protected Routes
+ */
+router.get('/', authMiddleware, getUserAccountsController)
+
+/**
+ * - GET /api/accounts/balance/:accountId
+ * - Get account balance
+ */
+router.get('/balance/:accountId', authMiddleware, getUserBalanceController)
+
+
+
 
 module.exports = router;
