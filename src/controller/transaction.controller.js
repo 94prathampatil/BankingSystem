@@ -97,44 +97,64 @@ async function createTransaction(req, res) {
             message: `Insufficient Blannce..! Available Balance: ${balance}. Requested Balance: ${amount} `
         })
     }
-
-    /**
-     * 5. Creating Transaction with PENDING status
-     */
-
-    const session = await mongoose.startSession()
-    session.startTransaction()
-
-    const transaction = await transactionModel.create({
-        fromAccount,
-        toAccount,
-        amount,
-        idempotencyKey,
-        status:'pending'
-    }, { session })
-
-    const creditLedgerEntry = await ledgerModel.create({
-        account: toAccount,
-        amount: amount,
-        transaction: transaction._id,
-        type: 'credit',
-    }, { session })
     
-    const debitLedgerEntry = await ledgerModel.create({
-        account: fromAccount,
-        amount: amount,
-        transaction: transaction._id,
-        type: 'debit',
-    }, { session })
-    
-    transaction.status = 'completed'
-    await transaction.save({ session })
+    let session
+    let transaction
+
+    try
+    {    /**
+         * 5. Creating Transaction with PENDING status
+         */
+
+        session = await mongoose.startSession()
+        session.startTransaction()
+
+        transaction = (await transactionModel.create([{
+            fromAccount,
+            toAccount,
+            amount,
+            idempotencyKey,
+            status:'pending'
+        }], {session}))[0]
+
+        const creditLedgerEntry = await ledgerModel.create([{
+            account: toAccount,
+            amount: amount,
+            transaction: transaction._id,
+            type: 'credit',
+        }], { session })
+
+        await (() => {
+            return new Promise((resolve) => setTimeout(resolve, 15 * 100));
+        })()
+        
+        const debitLedgerEntry = await ledgerModel.create([{
+            account: fromAccount,
+            amount: amount,
+            transaction: transaction._id,
+            type: 'debit',
+        }], { session })
+        
+        transaction = await transactionModel.findOneAndUpdate(
+            { _id: transaction._id },
+            { status: "completed" },
+            { session, new: true }
+        )
+
+        await session.commitTransaction()
+        session.endSession()
+    }
+    catch (err) {
+        return res.status(400).json({
+            message:'Transaction is Pending due to some issue, please retry again..'
+        })
+    }
     
     /**
      * 10. Send Email Notification.
      */
 
-    await sendTransactionEmail(req.user.email, req.user.name, amount, toAccount)
+    await sendTransactionEmail(req.user.email, req.user.name, amount, toAccount);
     
     return res.status(201).json({
         message: "Transaction completed Successfully..!",
@@ -201,8 +221,8 @@ async function createInitialFundsTransaction(req, res) {
     transaction.status = 'completed'
     await transaction.save({session})
 
-    await session.commitTransaction()
-    session.endSession()
+    await session.commitTransaction();
+    session.endSession();
 
     return res.status(201).json({
         message: 'Initial funds transaction completed successful',
