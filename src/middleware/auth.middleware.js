@@ -1,4 +1,5 @@
 const userModel = require('../models/user.model')
+const tokenBlacklistModel = require('../models/blacklist.model')
 const jwt = require('jsonwebtoken')
 
 
@@ -8,6 +9,14 @@ async function authMiddleware(req, res, next) {
     if (!token) {
         return res.status(401).json({
             message: "Unauthorized Access"
+        })
+    }
+
+    const blacklistedToken = await tokenBlacklistModel.findOne({ token })
+
+    if (blacklistedToken) {
+        return res.status(401).json({
+            message: "Token is blacklisted, please login again"
         })
     }
 
@@ -34,7 +43,15 @@ async function authSystemUserMiddleware(req, res, next) {
             message:'Unauthorized Access, Token missing..'
         })
     }
-    
+
+    const blacklistedToken = await tokenBlacklistModel.findOne({ token })
+
+    if (blacklistedToken) {
+        return res.status(401).json({
+            message: "Token is blacklisted, please login again"
+        })
+    }
+
     try {
         const decoded = jwt.verify(token, process.env.JWT_SECRET)
 
