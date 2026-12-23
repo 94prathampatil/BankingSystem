@@ -259,7 +259,6 @@ Stores logged-out tokens. A TTL index removes blacklist records after three days
 
 - There are currently no automated tests configured; `npm test` is a placeholder.
 - The server port is currently hardcoded to `3000`.
-- The login endpoint currently uses `GET` and should be changed to `POST` before production use.
 - Error handling and request validation should be expanded before production deployment.
 - `sendTransactionFailureEmail` is available but is not currently wired into a transaction failure workflow.
 

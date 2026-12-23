@@ -6,8 +6,8 @@ const router = express.Router()
 
 
 router.post('/register', userRegisterController)
-router.get('/login',userLoginController)
-router.get('/logout', userLogoutController)
+router.post('/login',userLoginController)
+router.post('/logout', userLogoutController)
 
 
 module.exports = router
